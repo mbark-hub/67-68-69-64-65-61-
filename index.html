@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>imgge | رفع صور</title>
+    <!-- خطوط وأيقونات فخمة -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+            --panel-bg: rgba(30, 41, 59, 0.7);
+            --accent-blue: #3b82f6;
+            --light-blue: #60a5fa;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(59, 130, 246, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-size: cover;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #ffffff, var(--light-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 16px;
+            padding: 50px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--light-blue);
+            background: rgba(30, 41, 59, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--light-blue);
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .upload-subtext {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .preview-box {
+            display: none;
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .preview-box img {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 40px;
+            text-align: right;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 12px 5px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-blue);
+            color: var(--text-main);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .output-box {
+            position: relative;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px 60px 15px 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .output-url {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--light-blue);
+            font-family: monospace;
+            font-size: 0.95rem;
+            direction: ltr;
+            text-align: left;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .copy-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--accent-blue);
+            border: none;
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .copy-btn:hover {
+            background: #2563eb;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        footer {
+            margin-top: 40px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .tab-container {
+                grid-template-columns: 1fr 1fr;
+            }
+            header h1 {
+                font-size: 2.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>imgge</h1>
+            <p>منصة رفع ومشاركة الصور سحابياً بدقة فائقة</p>
+        </header>
+
+        <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+            <div class="upload-text">اسحب وأفلت الصورة هنا أو اضغط للتصفح</div>
+            <div class="upload-subtext">يدعم صيغ PNG, JPG, JPEG, GIF</div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="preview-box" id="previewBox">
+            <img id="imagePreview" src="" alt="Preview">
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="tab-container">
+                <button class="tab-btn active" onclick="switchTab(0, this)">
+                    <i class="fa-solid fa-code"></i> HTML كامل
+                </button>
+                <button class="tab-btn" onclick="switchTab(1, this)">
+                    <i class="fa-solid fa-link"></i> رابط الصورة
+                </button>
+                <button class="tab-btn" onclick="switchTab(2, this)">
+                    <i class="fa-solid fa-image"></i> مصغرة
+                </button>
+                <button class="tab-btn" onclick="switchTab(3, this)">
+                    <i class="fa-solid fa-expand"></i> مكبرة
+                </button>
+            </div>
+
+            <div class="output-box">
+                <input type="text" id="outputUrl" class="output-url" readonly>
+                <button class="copy-btn" onclick="copyLink()" id="copyBtn">
+                    <i class="fa-regular fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 imgge. جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const previewBox = document.getElementById('previewBox');
+        const imagePreview = document.getElementById('imagePreview');
+        const resultsSection = document.getElementById('resultsSection');
+        const outputUrl = document.getElementById('outputUrl');
+        const copyBtn = document.getElementById('copyBtn');
+
+        let generatedLinks = {
+            html: "",
+            direct: "",
+            thumb: "",
+            large: ""
+        };
+
+        fileInput.addEventListener('change', handleFile);
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--light-blue)';
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.style.borderColor = 'var(--border-color)';
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--border-color)';
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                handleFile();
+            }
+        });
+
+        function handleFile() {
+            const file = fileInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Image = e.target.result;
+                    
+                    imagePreview.src = base64Image;
+                    previewBox.style.display = 'block';
+                    
+                    generatedLinks.html = `<a href="${base64Image}" target="_blank"><img src="${base64Image}" alt="imgge gallery" border="0" /></a>`;
+                    generatedLinks.direct = base64Image;
+                    generatedLinks.thumb = base64Image; 
+                    generatedLinks.large = base64Image;
+
+                    resultsSection.style.display = 'block';
+                    
+                    const activeTab = document.querySelector('.tab-btn.active');
+                    activeTab.click();
+
+                    window.scrollTo({
+                        top: resultsSection.offsetTop + 100,
+                        behavior: 'smooth'
+                    });
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function switchTab(index, element) {
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            element.classList.add('active');
+
+            if (index === 0) {
+                outputUrl.value = generatedLinks.html;
+            } else if (index === 1) {
+                outputUrl.value = generatedLinks.direct;
+            } else if (index === 2) {
+                outputUrl.value = generatedLinks.thumb;
+            } else if (index === 3) {
+                outputUrl.value = generatedLinks.large;
+            }
+            
+            resetCopyButton();
+        }
+
+        function copyLink() {
+            outputUrl.select();
+            outputUrl.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(outputUrl.value);
+            
+            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+            copyBtn.style.background = '#10b981';
+            
+            setTimeout(resetCopyButton, 2000);
+        }
+
+        function resetCopyButton() {
+            copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i>';
+            copyBtn.style.background = 'var(--accent-blue)';
+        }
+    </script>
+</body>
+</html>
